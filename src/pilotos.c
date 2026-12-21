@@ -15,32 +15,34 @@ NoPiloto* cadastrar_piloto (NoPiloto *lista){
 
     if(aux == NULL){
         printf(RED"ERRO DE ALOCAÇÃO!"RESET);
-        return aux;
+        return lista;
     }
     aux->proximo = NULL;
     aux->anterior = NULL;
-    getchar();
+
     
     printf("Digite o nome do Piloto: ");
-    fgets(aux->piloto.nome, sizeof(aux->piloto.nome), stdin);
-    aux->piloto.nome[strcspn(aux->piloto.nome, "\n")] = 0;
+    if (ler_linha(aux->piloto.nome, sizeof aux->piloto.nome) != 1 || !aux->piloto.nome[0]) { free(aux); return lista; }
+    for (NoPiloto *p = lista; p; p = p->proximo) {
+        if (strcmp(p->piloto.nome, aux->piloto.nome) == 0) {
+            puts("Nome já cadastrado.");
+            free(aux);
+            return lista;
+        }
+    }
 
     printf("\n------------------------------------------\n\n");
     printf("Selecione a categoria do piloto.\n");
     printf(BLUE BOLD"[1] para leve.\n[2] para medio.\n[3] para pesado.\n"RESET);
-    while (scanf("%d", &aux->piloto.categoria) != 1 || aux->piloto.categoria < 1 || aux->piloto.categoria >3){
-        while (getchar() != '\n');
-        printf(RED"ERRO! DIGITE UMA ENTRADA VALIDA\n"RESET);
-
-    }
+    if (!ler_inteiro(&aux->piloto.categoria, 1, 3)) { free(aux); return lista; }
     aux->piloto.trofeus = 0;
     aux->piloto.status = 0;
     aux->piloto.item = -1;
     aux->piloto.kart = select_kart(); //vai selecionar o tipo de kart do piloto e depois pedir o nome
     
-    getchar();
+
     printf("\nDigite o nome do seu kart: ");
-    fgets(aux->piloto.kart.nome, sizeof(aux->piloto.kart.nome), stdin);
+    if (ler_linha(aux->piloto.kart.nome, sizeof aux->piloto.kart.nome) != 1 || !aux->piloto.kart.nome[0]) { free(aux); return lista; }
     aux->piloto.kart.nome[strcspn(aux->piloto.kart.nome, "\n")] = 0;
 
     if(lista == NULL){
@@ -155,13 +157,10 @@ NoPiloto* remover_piloto(NoPiloto *lista, NoPiloto **removidos){
     }
     
     printf("[1] Remover piloto "BOLD YELLOW"ACIDENTADO"RESET".\t[2] "RED"EXCLUIR"RESET" piloto da sua escolha.\n");
-    while(scanf("%d", &num) != 1 || num < 1 || num > 2){
-        limpar_buffer();
-        printf(RED"ERRO! DIGITE UMA ENTRADA VÁLIDA.\n"RESET);
-    }
+    if (!ler_inteiro(&num, 1, 2)) { return lista; }
     if(num == 1){
         while (aux != NULL){
-            if(aux->piloto.status == 1){    //se tiver danificado ele cria uma variavel auxiliar extra pra aquele ponteiro especifico
+            if(aux->piloto.status == 2){    //se tiver danificado ele cria uma variavel auxiliar extra pra aquele ponteiro especifico
                 NoPiloto *remover = aux; 
                 aux = aux->proximo; //avança o aux pra dar o free no remover
                 find = 1;
@@ -198,10 +197,10 @@ NoPiloto* remover_piloto(NoPiloto *lista, NoPiloto **removidos){
         }
    }else{
     listar_pilotos_all(lista);
-    limpar_buffer();
+
 
     printf("Digite o nome do piloto que deseja excluir: ");
-    fgets(nome, sizeof(nome), stdin);
+    if (ler_linha(nome, sizeof nome) != 1) return lista;
     nome[strcspn(nome, "\n")] = '\0';
 
     while(aux != NULL){
@@ -273,16 +272,14 @@ void att_piloto(NoPiloto **lista, char name[50]){
     while (aux != NULL){
 
         if(strcmp(aux->piloto.nome, name) == 0){
+            if (aux->piloto.status != 0) { puts("Piloto indisponível."); return; }
                
             printf("[1] para atualizar o tipo do kart.\n[2] para atualizar a categoria.\n");
-            while(scanf("%d", &choose) != 1 || choose < 1 || choose > 2){
-                getchar();
-                printf(RED"ERRO! DIGITE UMA ENTRADA VÁLIDA.\n"RESET);
-            }
+            if (!ler_inteiro(&choose, 1, 2)) { return; }
               switch (choose){
                     case 1:{
                         Kart kart;
-                        limpar_buffer();
+                    
                         kart = select_kart();
                         aux->piloto.kart = kart;
                         printf("Kart atualizado com sucesso.\n");
@@ -293,10 +290,7 @@ void att_piloto(NoPiloto **lista, char name[50]){
                    case 2:{
                     int newcat;
                     printf("Digite a nova categoria do piloto: ");
-                    while (scanf("%d", &newcat) != 1 || newcat < 1 || newcat >3){
-                    while (getchar() != '\n');
-                    printf(RED"ERRO! DIGITE UMA ENTRADA VALIDA\n"RESET);
-                    }
+                    if (!ler_inteiro(&newcat, 1, 3)) { return; }
                     aux->piloto.categoria = newcat;
                     break;
                    }
@@ -338,10 +332,7 @@ void listar_categoria(NoPiloto *lista){
     int choose;
     int find = 0;
     printf("Escolha a categoria que deseja listar.\n\n[1] "GREEN BOLD"leve"RESET".\n[2] "YELLOW BOLD"medio"RESET".\n[3] "RED BOLD"pesado"RESET".\n");
-    while(scanf("%d", &choose) != 1 || choose < 1 || choose > 3){
-        getchar();
-        printf(RED"ERRO! DIGITE UMA ENTRADA VÁLIDA.\n"RESET);
-    }
+    if (!ler_inteiro(&choose, 1, 3)) { return; }
     while(aux != NULL){
         if(aux->piloto.categoria == choose){
             listar_pilotos(aux);

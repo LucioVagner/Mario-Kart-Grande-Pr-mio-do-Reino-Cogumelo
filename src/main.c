@@ -30,11 +30,11 @@
 #include "portabilidade.h"
 #include "simulacao.h"
 #include "menu.h"
-int main(){
+int main(void){
     srand(time(NULL));
 
     inicializar_terminal();
-    setlocale(LC_ALL, ".UTF8");
+    setlocale(LC_ALL, "");
      //mudei a logica da main Kart *karts = NULL;
     Historico *historico = NULL;
     Camp *campeonato = NULL;
@@ -42,6 +42,10 @@ int main(){
     Itens *estoque = inicializar_itens();
     HeapCorridas *central = (HeapCorridas*) malloc(sizeof(HeapCorridas));
     Corrida *pistas = cria_pistas();
+    if (!estoque || !central || !pistas) {
+        free(estoque); free(central); free(pistas);
+        return EXIT_FAILURE;
+    }
     iniciar_heap(central, pistas);
 
     free(pistas);
@@ -71,12 +75,7 @@ int main(){
         printf(RESET);
 
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 6){
-            limpar_buffer();
-            printf(RED "ERRO! DIGITE NOVAMENTE.\n");
-            printf(RESET);
-            printf("Digite o que deseja fazer: ");
-        }
+        if (!ler_inteiro(&opcao, 0, 6)) { break; }
 
         switch(opcao){
             case 1:
@@ -85,7 +84,6 @@ int main(){
                 break;
             case 2:
                 menu_corrida(central, &historico, &oficina, lista, estoque, &campeonato, &total, &temp);
-                limpar_buffer();
                 limpar_tela();
                 break;
             case 3:
@@ -99,7 +97,6 @@ int main(){
             case 5:
                 
                 menu_historico(historico, temp, lista, total);
-                limpar_buffer();
                 limpar_tela();
                 break;
             case 6:

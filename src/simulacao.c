@@ -224,6 +224,13 @@ void simulacao_final(HeapCorridas *central, Historico **historico, Oficina *ofic
         return; // Retorna para não processar nada com o Heap vazio
     } 
     
+    int disponiveis = 0;
+    for (NoPiloto *p = lista; p; p = p->proximo)
+        if (p->piloto.status == 0) ++disponiveis;
+    if (disponiveis < 2) {
+        puts("Pilotos disponíveis insuficientes (mínimo 2).");
+        return;
+    }
     Corrida atual = remover_corrida(central);
     int itens_iniciais[7];
     for(int i = 0; i < 7; i++){
@@ -340,13 +347,18 @@ void simulacao_final(HeapCorridas *central, Historico **historico, Oficina *ofic
     (*historico) = registro_fim((*historico), atual, temporada, posicoes_hist, num_participantes);
 }
 void end_temp(Camp **campeonato, HeapCorridas *central, int *temporada, Itens *estoque){
+    if (central->tamanho != 0) {
+        puts("Ainda existem corridas pendentes.");
+        return;
+    }
+    Corrida *pistas = cria_pistas();
+    if (!pistas) return;
     champion(*campeonato, central);
     esperar(5000);
 
     liberar_camp(*campeonato);
     *campeonato = NULL;
     
-    Corrida *pistas = cria_pistas();
     iniciar_heap(central, pistas);
     free(pistas);
 

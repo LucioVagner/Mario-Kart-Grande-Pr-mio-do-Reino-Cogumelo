@@ -19,7 +19,7 @@ void listar_vencedores (Historico *fila){
         printf("\n-----------------------------------------------------------------------------------------------------\n");
         printf("Corrida: "MAGENTA BOLD"%s"RESET"\n", aux->corrida.nome);
         printf("Vencedor: "YELLOW"%s"RESET"\n", aux->posicao[0].nome);
-        for(int i = 0; i < 3; i++){
+        for(int i = 0; i < 3 && i < aux->num_pilots; i++){
             printf("Posição[%d]: "YELLOW BOLD"%s"RESET"\t    ", i+1, aux->posicao[i].nome);
         }
        
@@ -32,6 +32,8 @@ void listar_vencedores (Historico *fila){
 Historico *registro_fim(Historico *fila, Corrida corrida, int temp, Piloto posicao[], int num_pilots){
     Historico *att = (Historico *)malloc(sizeof(Historico));
 
+    if (!att) return fila;
+    if (num_pilots < 1 || num_pilots > 10) { free(att); return fila; }
     att->corrida = corrida;
     att->temp = temp;
     att->num_pilots = num_pilots;
@@ -51,7 +53,7 @@ void consulta_temp(Historico *atual, int temp){
     Historico *aux = atual;
     int find = 0;
     printf("Digite a temporada que deseja conferir: ");
-    scanf("%d", &temp);
+    if (!ler_inteiro(&temp, 1, 2147483647)) return;
     while (aux != NULL){
         if(aux->temp == temp){
             find = 1;
@@ -68,7 +70,7 @@ void consulta_temp(Historico *atual, int temp){
 //ve com o item mais utilizado ate o momento, quase sempre vai ser itens comuns
 void item_usados(Historico *atual){
     int maior = 0, cont[7] = {0, 0, 0, 0, 0, 0, 0};
-    char *names[7] = {"Banana", "Casco Verde", "Cogumelo", "Casco Vermelho", "Bob-omb", "Raio", "Bullet Bill"};
+    char *names[7] = {"Banana", "Casco Verde", "Cogumelo", "Casco Azul", "Bob-omb", "Raio", "Bullet Bill"};
     Historico *aux = atual;
 
     while (aux != NULL){
@@ -89,7 +91,7 @@ void item_usados(Historico *atual){
 }
 //confere no historico quais pilotos se enfrentaram mais vezes durante todas as temporadas
 void rivals(Historico *topo){
-    Rivalidade rivais[50];
+    Rivalidade *rivais = NULL;
     int cont_rivais = 0;
     Historico * aux = topo;
     int maior = 0;
@@ -106,6 +108,9 @@ void rivals(Historico *topo){
                     }
                }
                if(find == 0){
+                Rivalidade *novos = realloc(rivais, (size_t)(cont_rivais + 1) * sizeof *rivais);
+                if (!novos) { free(rivais); puts("Memória insuficiente."); return; }
+                rivais = novos;
                 strcpy (rivais[cont_rivais].pilot1, aux->posicao[i].nome);
                 strcpy (rivais[cont_rivais].pilot2, aux->posicao[j].nome);
                 rivais[cont_rivais].encontros = 1;
@@ -116,6 +121,7 @@ void rivals(Historico *topo){
         aux = aux->proximo;       
     }
     if(cont_rivais == 0){
+        free(rivais);
         printf("NENHUMA RIVALIDADE REGISTRADA AINDA.\n");
         return;
     }
@@ -126,12 +132,13 @@ void rivals(Historico *topo){
         }
 
         printf("Maior rivalidade: "RED BOLD"%s "RESET"vs"BLUE BOLD" %s"RESET"\nNúmero de corridas disputadas: %d\n",rivais[maior].pilot1, rivais[maior].pilot2, rivais[maior].encontros);
+        free(rivais);
 
 }
 //ve quem é o piloto que mais participou de corridas
 void maior_participacao(Historico *atual, NoPiloto *lista){
     NoPiloto *aux_lista = lista;
-    char nome[50];
+    char nome[50] = "";
     int maior = 0;
 
 
@@ -154,6 +161,7 @@ void maior_participacao(Historico *atual, NoPiloto *lista){
         aux_lista = aux_lista->proximo;
     }
 
+    if (!maior) { puts("Nenhuma participação registrada."); return; }
     printf("O piloto com maior taxa de participações é: "YELLOW"%s"RESET"\nParticipações: %d\n", nome, maior);
 
 }
