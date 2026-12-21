@@ -35,7 +35,8 @@ void visualizar_itens(Itens *lista){
 }
 //inicializa os itens no inicio do programa
 Itens *inicializar_itens(){
-    Itens *lista = (Itens*)malloc(7 * sizeof(Itens));
+    Itens *lista = calloc(7, sizeof *lista);
+    if (!lista) return NULL;
 
     strcpy(lista[0].nome, "Banana");
     lista[0].rare = 0;
@@ -79,16 +80,10 @@ Itens *add_item(Itens *lista){
     int choose, quanti;
 
     printf("Digite o item que deseja adicionar ao estoque: ");
-    printf("\n[1] para Banana\t[2] para Casco Verde\t[3] para Cogumelo\n[4] para Casco Vermelho\t[5] para Bob-omb\t[6] para Raio\t[7] para Bullet \n");
-    while(scanf("%d", &choose) != 1 || choose < 1 || choose > 7 ){
-        getchar();
-        printf(RED"ERRO! DIGITE UMA ENTRADA VÁLIDA.\n"RESET);
-    }
+    printf("\n[1] para Banana\t[2] para Casco Verde\t[3] para Cogumelo\n[4] para Casco Azul\t[5] para Bob-omb\t[6] para Raio\t[7] para Bullet \n");
+    if (!ler_inteiro(&choose, 1, 7)) { return lista; }
     printf("Digite a quantidade de itens que deseja adicionar: ");
-    while(scanf("%d", &quanti) != 1 || quanti < 1){
-        printf(RED"\nERRO! Digite uma entrada válida.\n"RESET);
-
-    }
+    if (!ler_inteiro(&quanti, 1, 1000000 - lista[choose - 1].quanti)) return lista;
     lista[choose - 1].quanti += quanti;
 
     return lista;
@@ -158,7 +153,7 @@ void finalizar_itens_corrida(Itens *estoque, Corrida *corrida, int reservados_in
 //entra na central da corrida e confere qual item ta na corrida
 void itens_uso(HeapCorridas *central){
     int find = 1;
-    char *nomes_itens[7] = {"Banana", "Casco Verde", "Cogumelo", "Casco Vermelho", "Bob-omb", "Raio", "Bullet Bill"};
+    char *nomes_itens[7] = {"Banana", "Casco Verde", "Cogumelo", "Casco Azul", "Bob-omb", "Raio", "Bullet Bill"};
 
     printf(BLUE BOLD"\n========================= ITENS EM USO =========================\n"RESET);
 
@@ -192,10 +187,7 @@ void identify_item(HeapCorridas *central, Itens *lista){
     visualizar_itens(lista);
     printf("Digite o número do item que deseja rastrear:\n");
 
-    while(scanf("%d", &choose) != 1 || choose < 0 || choose > 6){
-        getchar();
-        printf("ERRO! Digite uma entrada válida.\n");
-    }
+    if (!ler_inteiro(&choose, 0, 6)) { return; }
 
 
 

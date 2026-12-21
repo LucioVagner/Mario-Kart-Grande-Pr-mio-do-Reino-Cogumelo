@@ -28,17 +28,12 @@ void menu_camp(Camp *campeonato, NoPiloto *lista, HeapCorridas *central, Camp *t
         printf("|                                                                    |\n" BLUE "======================================================================\n");
         printf(RESET);
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 4){
-            getchar();
-            printf(RED "ERRO! DIGITE NOVAMENTE.\n");
-            printf(RESET);
-        }
+        if (!ler_inteiro(&opcao, 0, 4)) { return; }
 
         switch(opcao){
             case 1:
-                contador = 0;
-                limpar_buffer();
-                ranking(campeonato, &contador);
+                contador = 0; last = -1;
+                rank_tot(campeonato, &contador, &last);
                 printf(GREEN "Aperte ENTER para voltar...");
                 printf(RESET);
                 getchar();
@@ -46,22 +41,21 @@ void menu_camp(Camp *campeonato, NoPiloto *lista, HeapCorridas *central, Camp *t
                 break;
             case 2:
                 contador = 0;
-                limpar_buffer();
-                rank_tot(campeonato, &contador, &last);
+                ranking(campeonato, &contador);
                 printf(GREEN "Aperte ENTER para voltar...");
                 printf(RESET);
                 getchar();
                 limpar_tela();
                 break;
             case 3:
-                champion(total, central);
+                champion(campeonato, central);
+                (void)total;
                 esperar(5000);
                 limpar_tela();
                 break;
-            case 4:limpar_buffer();
+            case 4:
                 printf("Digite o nome do Piloto que deseja buscar: ");
-                fgets(name, sizeof(name), stdin);
-                name[strcspn(name, "\n")] = '\0';
+                if (ler_linha(name, sizeof name) != 1) break;
                 consult_player(campeonato, name, lista);
                 esperar(5000);
                 limpar_tela();
@@ -93,11 +87,7 @@ void menu_pilotos(NoPiloto **lista, NoPiloto **removidos){
         printf("|                                                                    |\n" BLUE "======================================================================\n");
         printf(RESET);
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 8){
-            getchar();
-            printf(RED "ERRO! DIGITE NOVAMENTE.\n");
-            printf(RESET);
-        }
+        if (!ler_inteiro(&opcao, 0, 8)) { return; }
         switch(opcao){
             case 1:
                 (*lista) = cadastrar_piloto(*lista);
@@ -109,7 +99,6 @@ void menu_pilotos(NoPiloto **lista, NoPiloto **removidos){
                 limpar_tela();
                 break;
             case 3:
-                limpar_buffer();
                 listar_pilotos_all(*lista);
                 printf(GREEN "\nAperte ENTER para voltar...");
                 printf(RESET);
@@ -117,22 +106,18 @@ void menu_pilotos(NoPiloto **lista, NoPiloto **removidos){
                 limpar_tela();
                 break;
             case 4:
-                limpar_buffer();
                 printf("Digite o nome do Piloto que deseja buscar: ");
-                fgets(name, sizeof(name), stdin);
-                name[strcspn(name, "\n")] = '\0';
+                if (ler_linha(name, sizeof name) != 1) break;
                 listar_piloto_nome(*lista, name);
                 esperar(5000);
                 limpar_tela();
                 break;
             case 5:
-                limpar_buffer();
                 listar_categoria(*lista);
                 esperar(5000);
                 limpar_tela();
                 break;
             case 6:
-                limpar_buffer();
                 listar_suspensos(*removidos);
                 printf(GREEN "\nAperte ENTER para retornar...");
                 printf(RESET);
@@ -145,13 +130,12 @@ void menu_pilotos(NoPiloto **lista, NoPiloto **removidos){
                 limpar_tela();
                 break;
             case 8:
-                limpar_buffer();
                 printf("Digite o nome do piloto que deseja atualizar: ");
-                fgets(name, sizeof(name), stdin);
-                name[strcspn(name, "\n")] = '\0';
+                if (ler_linha(name, sizeof name) != 1) break;
                 att_piloto(lista, name);
                 esperar(5000);
                 limpar_tela();
+                break;
             case 0:
                 break;
         }
@@ -179,15 +163,10 @@ void menu_historico(Historico *historico, int temp, NoPiloto *lista, Camp *total
         printf(RESET);
 
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 6){
-            getchar();
-            printf(RED "ERRO! DIGITE NOVAMENTE.\n");
-            printf(RESET);
-        }
+        if (!ler_inteiro(&opcao, 0, 6)) { return; }
 
         switch(opcao){
             case 1:
-                limpar_buffer();
                 listar_vencedores(historico);
                 printf(GREEN "\nAperte ENTER para retornar...");
                 printf(RESET);
@@ -195,16 +174,13 @@ void menu_historico(Historico *historico, int temp, NoPiloto *lista, Camp *total
                 limpar_tela();
                 break;
             case 2:
-                limpar_buffer();
                 consulta_temp(historico, temp);
                 printf(GREEN "\nAperte ENTER para retornar...");
                 printf(RESET);
-                limpar_buffer();
                 getchar();
                 limpar_tela();
                 break;
             case 3:
-                limpar_buffer();
                 item_usados(historico);
                 esperar(5000);
                 limpar_tela();
@@ -222,7 +198,6 @@ void menu_historico(Historico *historico, int temp, NoPiloto *lista, Camp *total
                 break;
             case 6:
                 contador = 0;
-                limpar_buffer();
                 ranking(total, &contador);
                 printf(GREEN "Aperte ENTER para voltar...");
                 printf(RESET);
@@ -251,18 +226,13 @@ void menu_corrida(HeapCorridas *central, Historico **historico, Oficina *oficina
         printf("|                                                                    |\n" BLUE"======================================================================\n");
         printf(RESET);
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 3){
-            limpar_buffer();
-            printf(RED"ERRO! DIGITE NOVAMENTE.\n"RESET);
-            printf("Digite o que deseja fazer: ");
-        }
+        if (!ler_inteiro(&opcao, 0, 3)) { return; }
 
         switch(opcao){
             case 1:
                 lista_pistas(central);
                 printf(GREEN"\nAperte ENTER para retornar...");
                 printf(RESET);
-                limpar_buffer();
                 getchar();
                 limpar_tela();
                 break;
@@ -293,15 +263,10 @@ void menu_oficina(Oficina *oficina, NoPiloto *lista){
         printf("|                                                                    |\n" BLUE "======================================================================\n");
         printf(RESET);
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 3){
-            getchar();
-            printf(RED "ERRO! DIGITE NOVAMENTE.\n");
-            printf(RESET);
-        }
+        if (!ler_inteiro(&opcao, 0, 3)) { return; }
 
         switch(opcao){
             case 1:
-                limpar_buffer();
                 consulta_oficina(oficina);
                 printf(GREEN "\nAperte ENTER para retornar...");
                 printf(RESET);
@@ -351,14 +316,10 @@ void menu_item(Itens *itens, HeapCorridas *heap){
         printf("|                                                                    |\n"BLUE"======================================================================"RESET"\n");
 
         printf("Digite o que deseja fazer: ");
-        while(scanf("%d", &opcao) != 1 || opcao < 0 || opcao > 4){
-            getchar();
-            printf(RED"ERRO! DIGITE NOVAMENTE.\n"RESET);
-        }
+        if (!ler_inteiro(&opcao, 0, 4)) { return; }
 
         switch(opcao){
             case 1:
-                limpar_buffer();
                 visualizar_itens(itens);
                 printf(GREEN"Aperte ENTER para retornar..."RESET);
                 getchar();
@@ -374,12 +335,11 @@ void menu_item(Itens *itens, HeapCorridas *heap){
                 limpar_tela();
                 break;
             case 4:
-                limpar_buffer();
                 identify_item(heap, itens);
                 printf(GREEN"Aperte ENTER para retornar..."RESET);
-                limpar_buffer();
                 getchar();
                 limpar_tela();
+                break;
             case 0:
                 break;
         }

@@ -106,7 +106,7 @@ Camp *inserir(Camp *raiz, char nome[], int pontos){
         return novo;
     }
 
-    if(pontos <= raiz->pontos){
+    if(pontos < raiz->pontos || (pontos == raiz->pontos && strcmp(nome, raiz->nome) < 0)){
         raiz->esq = inserir(raiz->esq, nome, pontos);
     }else{
         raiz->dir = inserir(raiz->dir, nome, pontos);
@@ -122,6 +122,7 @@ void ranking(Camp *raiz, int *cont){
     }
     ranking(raiz->dir, cont);
 
+    if (*cont >= 10) return;
     (*cont)++;
     printf("%dº lugar\t| Piloto: " YELLOW BOLD "%s\t %d" RESET " pontos\n", *cont, raiz->nome, raiz->pontos);
 
@@ -136,9 +137,10 @@ Camp* att_pont(Camp *raiz, char nome[], int pont){
     }
     aux = pilot->pontos + pont;
 
-    raiz = remover(raiz, pilot->pontos, pilot->nome);
-
-    raiz = inserir(raiz, nome, aux);
+    char chave[50];
+    strcpy(chave, pilot->nome);
+    raiz = remover(raiz, pilot->pontos, chave);
+    raiz = inserir(raiz, chave, aux);
 
 
     return raiz;
@@ -150,10 +152,10 @@ Camp *remover(Camp *raiz, int ponto, char nome[]){
     if(raiz == NULL){
         return NULL;
     }
-    if(ponto < raiz->pontos){
+    if(ponto < raiz->pontos || (ponto == raiz->pontos && strcmp(nome, raiz->nome) < 0)){
         raiz->esq = remover(raiz->esq, ponto, nome);
 
-    }else if(ponto > raiz->pontos){
+    }else if(ponto > raiz->pontos || (ponto == raiz->pontos && strcmp(nome, raiz->nome) > 0)){
         raiz->dir = remover(raiz->dir, ponto, nome);
 
     }else{
@@ -173,7 +175,7 @@ Camp *remover(Camp *raiz, int ponto, char nome[]){
             temp = menor(raiz->dir);
             strcpy(raiz->nome, temp->nome);
             raiz->pontos = temp->pontos;
-            raiz->dir = remover(raiz->dir, temp->pontos, temp->nome);
+            raiz->dir = remover(raiz->dir, raiz->pontos, raiz->nome);
     
             
 

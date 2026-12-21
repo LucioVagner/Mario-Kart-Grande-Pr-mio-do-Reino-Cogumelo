@@ -103,7 +103,7 @@ void repair_destructed(HeapOficina *heap, NoPiloto *lista){
     repaired = heap->karts[0];
     strcpy(nome, heap->piloto[0]);
     heap->karts[0] =  heap->karts[heap->tam - 1];
-    strcpy(heap->piloto[0], heap->piloto[heap->tam - 1]);
+    if (heap->tam > 1) strcpy(heap->piloto[0], heap->piloto[heap->tam - 1]);
     heap->tam--;
 
     if (heap->tam > 0){
@@ -151,7 +151,7 @@ void repair_damaged(FilaOficina *fila, NoPiloto *lista){
         }
         pilot = pilot->proximo;
     }
-    if(find == 1){
+    {
         fila->inicio = aux->proximo;
 
         if(fila->inicio == NULL){
@@ -160,9 +160,7 @@ void repair_damaged(FilaOficina *fila, NoPiloto *lista){
 
         free(aux);
         fila->tam--;
-        return;
-    }else{
-        printf("Piloto não encontrado.\n");
+        if (!find) printf("Piloto não encontrado.\n");
     }
     
 

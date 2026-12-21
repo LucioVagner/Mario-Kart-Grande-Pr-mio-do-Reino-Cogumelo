@@ -36,10 +36,7 @@ Kart select_kart(){
     listar_karts(karts, 3);
     printf("[0] Standard Kart.\t [1] Pipe Frame.\t [2] Mach 8\n");
     printf("Selecione o tipo do kart: ");
-    while(scanf("%d", &choose) != 1 || choose < 0 || choose > 2){
-        while(getchar() != '\n');
-        printf(RED "ERRO! DIGITE UMA ENTRADA VALIDA.\n"RESET);
-    }
+    if (!ler_inteiro(&choose, 0, 2)) { return karts[0]; }
 
     return karts[choose];
 }

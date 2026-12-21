@@ -1,29 +1,33 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -std=c99 -Iinclude
-
+CC ?= cc
+CPPFLAGS += -Iinclude
+CFLAGS ?= -Wall -Wextra -Wpedantic -std=c11 -O2
 TARGET = mario_kart_gp
+ifeq ($(OS),Windows_NT)
+TARGET = mario_kart_gp.exe
+endif
 
-SRCS = src/main.c src/pilotos.c src/karts.c src/itens.c src/corridas.c \
-       src/historico.c src/oficina.c src/camp.c src/portabilidade.c \
-       src/simulacao.c src/menu.c
+SRCS = $(wildcard src/*.c)
+OBJS = $(patsubst src/%.c,obj/%.o,$(SRCS))
+CORE = $(filter-out obj/main.o,$(OBJS))
 
-OBJS = $(patsubst src/%.c, obj/%.o, $(SRCS))
-
-.PHONY: all run clean
-
+.PHONY: all run test clean
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS) $(LDLIBS)
 
 obj/%.o: src/%.c | obj
-	$(CC) $(CFLAGS) -c $< -o $@
-
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 obj:
 	mkdir -p obj
-
+obj/test_core: tests/test_core.c $(CORE)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+test: $(TARGET) obj/test_core
+	./obj/test_core
+	printf '0\n' | ./$(TARGET) >/dev/null
+	./$(TARGET) </dev/null >/dev/null
 run: $(TARGET)
 	./$(TARGET)
-
 clean:
-	rm -rf obj $(TARGET) *.exe src/*.exe
+	rm -rf obj $(TARGET)
+-include $(OBJS:.o=.d)
